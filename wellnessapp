@@ -1,0 +1,1112 @@
+import { useState, useEffect } from "react";
+
+const theme = {
+  cream: "#FAF7F2",
+  warmWhite: "#F5F0E8",
+  gold: "#9A7B4F",
+  goldLight: "#C4A882",
+  goldDark: "#7A5F3A",
+  text: "#2C2416",
+  textMuted: "#8B7355",
+  textLight: "#B5A48A",
+  border: "#E8DFD0",
+  success: "#7A9E7E",
+  cardBg: "#FFFFFF",
+};
+
+const styles = `
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: ${theme.cream};
+    font-family: 'Jost', sans-serif;
+    color: ${theme.text};
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .phone-shell {
+    width: 390px;
+    height: 844px;
+    background: ${theme.cream};
+    border-radius: 44px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 120px rgba(44,36,22,0.22), 0 0 0 1.5px ${theme.border};
+  }
+
+  .outer {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #EDE5D8 0%, #F5EFE4 50%, #EAE0CF 100%);
+    padding: 40px 16px;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    position: relative;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* STATUS BAR */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 22px 6px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: ${theme.text};
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: ${theme.cream};
+  }
+
+  /* SPLASH */
+  .splash {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 40px 32px;
+    background: ${theme.cream};
+    text-align: center;
+  }
+
+  .splash-leaf {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    opacity: 0.75;
+  }
+
+  .splash h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    color: ${theme.text};
+    line-height: 1;
+  }
+
+  .splash .subtitle {
+    font-size: 10px;
+    letter-spacing: 0.32em;
+    color: ${theme.textMuted};
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  .splash .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: ${theme.textMuted};
+    margin-top: 28px;
+    line-height: 1.6;
+    max-width: 240px;
+  }
+
+  .btn-primary {
+    background: ${theme.gold};
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 16px 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: ${theme.goldDark}; }
+
+  .btn-ghost {
+    background: transparent;
+    color: ${theme.gold};
+    border: 1.5px solid ${theme.goldLight};
+    border-radius: 4px;
+    padding: 14px 40px;
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { background: ${theme.warmWhite}; }
+
+  .divider-line {
+    width: 60px;
+    height: 1px;
+    background: ${theme.border};
+    margin: 28px auto;
+  }
+
+  /* HOME SCREEN */
+  .home-screen {
+    padding: 0 0 100px;
+  }
+
+  .home-header {
+    padding: 8px 22px 20px;
+    background: ${theme.cream};
+  }
+
+  .greeting {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .greeting h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .greeting .date-tag {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: ${theme.textMuted};
+    margin-top: 4px;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: ${theme.gold};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+
+  /* WELLNESS SCORE */
+  .score-card {
+    margin: 0 16px 20px;
+    background: white;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 2px 20px rgba(44,36,22,0.06);
+    border: 1px solid ${theme.border};
+  }
+
+  .score-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: ${theme.textMuted};
+    margin-bottom: 12px;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .score-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 60px;
+    font-weight: 300;
+    line-height: 1;
+    color: ${theme.text};
+  }
+
+  .score-number span {
+    font-size: 20px;
+    color: ${theme.textMuted};
+  }
+
+  .score-desc {
+    font-size: 12px;
+    color: ${theme.textMuted};
+    margin-top: 4px;
+    letter-spacing: 0.04em;
+  }
+
+  .score-ring-wrap {
+    position: relative;
+    width: 72px;
+    height: 72px;
+  }
+
+  .score-delta {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    background: ${theme.success};
+    color: white;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  /* TODAY'S PLAN */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px 12px;
+  }
+
+  .section-title {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: ${theme.textMuted};
+  }
+
+  .section-link {
+    font-size: 10px;
+    color: ${theme.gold};
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  .ritual-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    margin: 0 16px 8px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid ${theme.border};
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .ritual-item:hover { box-shadow: 0 4px 16px rgba(44,36,22,0.08); }
+  .ritual-item.done { opacity: 0.6; }
+
+  .ritual-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: ${theme.warmWhite};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .ritual-info {
+    flex: 1;
+  }
+
+  .ritual-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: ${theme.text};
+  }
+
+  .ritual-sub {
+    font-size: 11px;
+    color: ${theme.textMuted};
+    margin-top: 2px;
+  }
+
+  .check-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid ${theme.border};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .check-circle.checked {
+    background: ${theme.gold};
+    border-color: ${theme.gold};
+    color: white;
+  }
+
+  /* WEEKLY REVIEW */
+  .review-card {
+    margin: 16px 16px 0;
+    background: ${theme.goldDark};
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .review-card .rv-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 4px;
+  }
+
+  .review-card .rv-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: white;
+    line-height: 1.3;
+  }
+
+  .review-card .rv-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 4px;
+  }
+
+  /* LIBRARY */
+  .library-screen {
+    padding: 0 0 100px;
+  }
+
+  .library-header {
+    padding: 8px 22px 20px;
+  }
+
+  .library-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+  }
+
+  .category-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: ${theme.gold};
+    padding: 0 16px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .product-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    margin: 0 16px 10px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid ${theme.border};
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+  }
+  .product-card:hover { box-shadow: 0 4px 20px rgba(44,36,22,0.1); }
+
+  .product-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: ${theme.warmWhite};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    border: 1px solid ${theme.border};
+  }
+
+  .product-info {
+    flex: 1;
+  }
+
+  .product-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: ${theme.text};
+    line-height: 1.3;
+  }
+
+  .product-desc {
+    font-size: 11px;
+    color: ${theme.textMuted};
+    margin-top: 3px;
+  }
+
+  .product-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: ${theme.gold};
+    flex-shrink: 0;
+  }
+
+  .badge {
+    position: absolute;
+    top: -6px;
+    left: 70px;
+    background: ${theme.gold};
+    color: white;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  .bundle-card {
+    margin: 16px 16px 0;
+    background: ${theme.warmWhite};
+    border: 1px solid ${theme.border};
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .bundle-card .bc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 500;
+    color: ${theme.text};
+  }
+  .bundle-card .bc-sub {
+    font-size: 11px;
+    color: ${theme.textMuted};
+    margin-top: 2px;
+  }
+  .bundle-card .bc-badge {
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: ${theme.gold};
+    border: 1px solid ${theme.goldLight};
+    padding: 3px 8px;
+    border-radius: 10px;
+    margin-top: 8px;
+    display: inline-block;
+  }
+  .bundle-card .bc-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: ${theme.gold};
+  }
+
+  /* TRACKER */
+  .tracker-screen {
+    padding: 0 0 100px;
+  }
+
+  .tracker-header {
+    padding: 8px 22px 20px;
+  }
+
+  .tracker-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+  }
+
+  .habit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 0 16px;
+    margin-bottom: 16px;
+  }
+
+  .habit-tile {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid ${theme.border};
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .habit-tile:hover { box-shadow: 0 4px 16px rgba(44,36,22,0.08); }
+
+  .habit-tile .ht-icon { font-size: 22px; margin-bottom: 8px; }
+  .habit-tile .ht-name {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: ${theme.textMuted};
+  }
+  .habit-tile .ht-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: ${theme.text};
+    margin-top: 2px;
+  }
+  .habit-tile .ht-sub {
+    font-size: 10px;
+    color: ${theme.textLight};
+    margin-top: 2px;
+  }
+
+  .progress-bar-wrap {
+    background: ${theme.warmWhite};
+    border-radius: 10px;
+    height: 5px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: ${theme.gold};
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  .week-row {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+  .day-dot {
+    flex: 1;
+    text-align: center;
+  }
+  .day-dot .dd-label {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: ${theme.textLight};
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .day-dot .dd-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: ${theme.warmWhite};
+    border: 1px solid ${theme.border};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 11px;
+    color: ${theme.textMuted};
+    transition: all 0.18s;
+  }
+  .day-dot .dd-circle.active {
+    background: ${theme.gold};
+    border-color: ${theme.gold};
+    color: white;
+  }
+  .day-dot .dd-circle.today {
+    border-color: ${theme.gold};
+    color: ${theme.gold};
+    font-weight: 600;
+  }
+
+  /* PRODUCT DETAIL */
+  .detail-screen {
+    padding: 0 0 100px;
+  }
+
+  .detail-hero {
+    width: 100%;
+    height: 220px;
+    background: ${theme.warmWhite};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1px solid ${theme.border};
+  }
+
+  .detail-hero-emoji { font-size: 64px; }
+
+  .back-btn {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid ${theme.border};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: ${theme.text};
+  }
+
+  .detail-body {
+    padding: 22px 22px 0;
+  }
+
+  .detail-cat {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: ${theme.gold};
+  }
+
+  .detail-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 400;
+    color: ${theme.text};
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+
+  .detail-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 400;
+    color: ${theme.gold};
+    margin-top: 6px;
+  }
+
+  .detail-desc {
+    font-size: 13px;
+    color: ${theme.textMuted};
+    line-height: 1.65;
+    margin-top: 12px;
+  }
+
+  .feature-list {
+    list-style: none;
+    margin-top: 16px;
+  }
+  .feature-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: ${theme.text};
+    padding: 8px 0;
+    border-bottom: 1px solid ${theme.border};
+  }
+  .feature-list li:last-child { border-bottom: none; }
+  .feature-list li .fi { color: ${theme.gold}; font-size: 14px; }
+
+  .detail-actions {
+    padding: 16px 22px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 390px;
+    background: white;
+    border-top: 1px solid ${theme.border};
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 10px 8px 24px;
+    z-index: 100;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 10px;
+    transition: all 0.15s;
+    background: none;
+    border: none;
+  }
+
+  .nav-item .ni-icon { font-size: 20px; }
+  .nav-item .ni-label {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: ${theme.textLight};
+    font-weight: 500;
+  }
+  .nav-item.active .ni-label { color: ${theme.gold}; }
+
+  .fab {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: ${theme.gold};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 6px 20px rgba(154,123,79,0.4);
+    transition: all 0.18s;
+    margin-top: -12px;
+  }
+  .fab:hover { background: ${theme.goldDark}; transform: scale(1.06); }
+`;
+
+const ScoreRing = ({ score }) => {
+  const r = 28, circ = 2 * Math.PI * r;
+  const pct = score / 100;
+  return (
+    <svg width="72" height="72" viewBox="0 0 72 72">
+      <circle cx="36" cy="36" r={r} fill="none" stroke={theme.border} strokeWidth="4" />
+      <circle
+        cx="36" cy="36" r={r} fill="none"
+        stroke={theme.gold} strokeWidth="4"
+        strokeDasharray={circ}
+        strokeDashoffset={circ * (1 - pct)}
+        strokeLinecap="round"
+        transform="rotate(-90 36 36)"
+      />
+    </svg>
+  );
+};
+
+const initialRituals = [
+  { id: 1, icon: "💊", name: "Supplements", sub: "3 of 6 taken", done: true },
+  { id: 2, icon: "🤸", name: "Movement", sub: "Pilates · 30 min", done: true },
+  { id: 3, icon: "💧", name: "Hydration", sub: "5 of 8 glasses", done: false },
+  { id: 4, icon: "🌿", name: "Mindset", sub: "5 min journaling", done: true },
+  { id: 5, icon: "🌙", name: "Evening Check-In", sub: "Not completed", done: false },
+];
+
+const products = [
+  {
+    id: 1, cat: "DIGITAL TOOLS", icon: "📋",
+    name: "Rituel Wellness System™ Complete Tracker & Planner",
+    desc: "Your all-in-one system to track supplements, monitor progress, and build lasting wellness habits.",
+    price: "$19.00",
+    badge: "BEST SELLER",
+    features: ["9+ Pages of Guided Tools", "Supplement & Symptom Tracking", "Daily, Weekly & 90-Day Views", "Instant Download (PDF)", "US Letter (8.5 × 11 in)"],
+  },
+  {
+    id: 2, cat: "DIGITAL TOOLS", icon: "🌿",
+    name: "Supplements Library Template",
+    desc: "Track every supplement in your routine.",
+    price: "$9.00",
+    badge: null,
+    features: ["Full Supplement Log", "Dosage & Timing Tracker", "Notes & Symptom Field"],
+  },
+  {
+    id: 3, cat: "DIGITAL TOOLS", icon: "📅",
+    name: "90-Day Wellness Challenge Planner",
+    desc: "Stay consistent. See results.",
+    price: "$12.00",
+    badge: null,
+    features: ["90-Day Goal Framework", "Weekly Review Pages", "Habit Streak Tracker"],
+  },
+];
+
+const days = ["S","M","T","W","T","F","S"];
+const todayIdx = new Date().getDay();
+
+export default function RituelApp() {
+  const [activeTab, setActiveTab] = useState("splash");
+  const [rituals, setRituals] = useState(initialRituals);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [prevTab, setPrevTab] = useState(null);
+
+  const navigate = (tab) => {
+    setPrevTab(activeTab);
+    setActiveTab(tab);
+  };
+
+  const toggleRitual = (id) => {
+    setRituals(r => r.map(x => x.id === id ? { ...x, done: !x.done } : x));
+  };
+
+  const completedCount = rituals.filter(r => r.done).length;
+  const score = Math.round(55 + (completedCount / rituals.length) * 35);
+
+  const openProduct = (p) => { setSelectedProduct(p); navigate("detail"); };
+
+  return (
+    <>
+      <style>{styles}</style>
+      <div className="outer">
+        <div className="phone-shell">
+          <div className="screen">
+
+            {/* STATUS BAR */}
+            {activeTab !== "splash" && (
+              <div className="status-bar">
+                <span>9:41</span>
+                <span>▲ ▲ ▲ ■</span>
+              </div>
+            )}
+
+            {/* SPLASH */}
+            {activeTab === "splash" && (
+              <div className="splash">
+                <svg className="splash-leaf" viewBox="0 0 48 48" fill="none">
+                  <path d="M24 4C24 4 8 14 8 28C8 36.8 15.2 44 24 44C32.8 44 40 36.8 40 28C40 14 24 4 24 4Z" fill={theme.goldLight} opacity="0.4"/>
+                  <path d="M24 4C24 4 16 20 24 38" stroke={theme.gold} strokeWidth="1.5" strokeLinecap="round"/>
+                  <path d="M24 20C24 20 30 16 34 22" stroke={theme.gold} strokeWidth="1.2" strokeLinecap="round"/>
+                  <path d="M24 28C24 28 18 24 14 30" stroke={theme.gold} strokeWidth="1.2" strokeLinecap="round"/>
+                </svg>
+                <h1>RITUEL</h1>
+                <div className="subtitle">Wellness Company</div>
+                <div className="divider-line" />
+                <p className="tagline">Your daily system for tracking, reflecting, and transforming your wellness.</p>
+                <div style={{ marginTop: 48, width: "100%", display: "flex", flexDirection: "column", gap: 12 }}>
+                  <button className="btn-primary" onClick={() => navigate("home")}>EXPLORE THE SYSTEM</button>
+                  <button className="btn-ghost" onClick={() => navigate("home")}>SIGN IN</button>
+                  <p style={{ fontSize: 11, color: theme.textLight, textAlign: "center", marginTop: 8, letterSpacing: "0.04em" }}>
+                    Already purchased? <span style={{ color: theme.gold, cursor: "pointer" }}>Restore Access</span>
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* HOME */}
+            {activeTab === "home" && (
+              <div className="home-screen">
+                <div className="home-header">
+                  <div className="greeting">
+                    <div>
+                      <h2>Good morning, Natalie ☀️</h2>
+                      <div className="date-tag">{new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</div>
+                    </div>
+                    <div className="avatar">N</div>
+                  </div>
+                </div>
+
+                <div className="score-card">
+                  <div className="score-label">Daily Wellness Score</div>
+                  <div className="score-row">
+                    <div>
+                      <div className="score-number">{score}<span>/100</span></div>
+                      <div className="score-desc">
+                        {score >= 80 ? "Great progress" : score >= 60 ? "Keep going" : "Let's get started"}
+                      </div>
+                    </div>
+                    <div className="score-ring-wrap">
+                      <ScoreRing score={score} />
+                      <div className="score-delta">↑ 12 pts</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="section-header">
+                  <span className="section-title">Today's Plan</span>
+                  <button className="section-link">View all</button>
+                </div>
+
+                {rituals.map(r => (
+                  <div key={r.id} className={`ritual-item ${r.done ? "done" : ""}`} onClick={() => toggleRitual(r.id)}>
+                    <div className="ritual-icon">{r.icon}</div>
+                    <div className="ritual-info">
+                      <div className="ritual-name">{r.name}</div>
+                      <div className="ritual-sub">{r.sub}</div>
+                    </div>
+                    <div className={`check-circle ${r.done ? "checked" : ""}`}>
+                      {r.done && <span style={{ fontSize: 12 }}>✓</span>}
+                    </div>
+                  </div>
+                ))}
+
+                <div className="review-card">
+                  <div>
+                    <div className="rv-label">Weekly Review</div>
+                    <div className="rv-title">Reflect, recognize,<br/>realign.</div>
+                    <div className="rv-sub">Next review due Sunday.</div>
+                  </div>
+                  <div style={{ fontSize: 28 }}>📓</div>
+                </div>
+              </div>
+            )}
+
+            {/* LIBRARY */}
+            {activeTab === "library" && (
+              <div className="library-screen">
+                <div className="library-header">
+                  <div style={{ fontSize: 9, letterSpacing: "0.22em", textTransform: "uppercase", color: theme.gold, marginBottom: 6 }}>THE RITUEL SYSTEM</div>
+                  <h2>Tools for a Life of<br/>Intention & Consistency</h2>
+                </div>
+
+                <span className="category-label">Digital Tools · Instant Download</span>
+
+                {products.map(p => (
+                  <div key={p.id} className="product-card" onClick={() => openProduct(p)}>
+                    {p.badge && <div className="badge">{p.badge}</div>}
+                    <div className="product-thumb">{p.icon}</div>
+                    <div className="product-info">
+                      <div className="product-name">{p.name}</div>
+                      <div className="product-desc">{p.desc}</div>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
+                      <div className="product-price">{p.price}</div>
+                      <span style={{ fontSize: 16, color: theme.textLight }}>›</span>
+                    </div>
+                  </div>
+                ))}
+
+                <span className="category-label" style={{ marginTop: 8, display: "block" }}>Bundles · Best Value</span>
+
+                <div className="bundle-card">
+                  <div>
+                    <div className="bc-title">Complete Wellness Bundle</div>
+                    <div className="bc-sub">All digital tools. Best value.</div>
+                    <div className="bc-badge">Most Popular</div>
+                  </div>
+                  <div className="bc-price">$29</div>
+                </div>
+              </div>
+            )}
+
+            {/* TRACKER */}
+            {activeTab === "tracker" && (
+              <div className="tracker-screen">
+                <div className="tracker-header">
+                  <div style={{ fontSize: 9, letterSpacing: "0.22em", textTransform: "uppercase", color: theme.gold, marginBottom: 6 }}>WEEKLY OVERVIEW</div>
+                  <h2>Your Wellness<br/>Tracker</h2>
+                </div>
+
+                <div className="week-row">
+                  {days.map((d, i) => (
+                    <div key={i} className="day-dot">
+                      <div className="dd-label">{d}</div>
+                      <div className={`dd-circle ${i === todayIdx ? "active" : i < todayIdx ? "today" : ""}`}>
+                        {i < todayIdx ? "✓" : i === todayIdx ? d : d}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="section-header">
+                  <span className="section-title">Today's Habits</span>
+                </div>
+
+                <div className="habit-grid">
+                  {[
+                    { icon: "💊", name: "Supplements", val: "3/6", sub: "taken today", pct: 50 },
+                    { icon: "💧", name: "Hydration", val: "5/8", sub: "glasses", pct: 62 },
+                    { icon: "🤸", name: "Movement", val: "30", sub: "min · done", pct: 100 },
+                    { icon: "🌿", name: "Mindset", val: "5", sub: "min journaling", pct: 100 },
+                  ].map((h, i) => (
+                    <div key={i} className="habit-tile">
+                      <div className="ht-icon">{h.icon}</div>
+                      <div className="ht-name">{h.name}</div>
+                      <div className="ht-val">{h.val}</div>
+                      <div className="ht-sub">{h.sub}</div>
+                      <div className="progress-bar-wrap">
+                        <div className="progress-bar" style={{ width: `${h.pct}%` }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="section-header" style={{ paddingTop: 4 }}>
+                  <span className="section-title">Supplement Log</span>
+                  <button className="section-link">Edit</button>
+                </div>
+
+                {[
+                  { name: "Vitamin D3", dose: "5000 IU", time: "Morning", done: true },
+                  { name: "Magnesium Glycinate", dose: "400 mg", time: "Evening", done: false },
+                  { name: "Omega-3", dose: "1000 mg", time: "Morning", done: true },
+                  { name: "Probiotics", dose: "10B CFU", time: "Morning", done: true },
+                ].map((s, i) => (
+                  <div key={i} className="ritual-item" style={{ marginBottom: 6 }}>
+                    <div className="ritual-icon" style={{ fontSize: 14 }}>💊</div>
+                    <div className="ritual-info">
+                      <div className="ritual-name">{s.name}</div>
+                      <div className="ritual-sub">{s.dose} · {s.time}</div>
+                    </div>
+                    <div className={`check-circle ${s.done ? "checked" : ""}`}>
+                      {s.done && <span style={{ fontSize: 12 }}>✓</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* PRODUCT DETAIL */}
+            {activeTab === "detail" && selectedProduct && (
+              <div className="detail-screen">
+                <div className="detail-hero">
+                  <div className="back-btn" onClick={() => navigate(prevTab || "library")}>←</div>
+                  <div className="detail-hero-emoji">{selectedProduct.icon}</div>
+                </div>
+                <div className="detail-body">
+                  <div className="detail-cat">DIGITAL DOWNLOAD</div>
+                  <div className="detail-title">{selectedProduct.name}</div>
+                  <div className="detail-price">{selectedProduct.price}</div>
+                  <div className="detail-desc">{selectedProduct.desc}</div>
+                  <ul className="feature-list">
+                    {selectedProduct.features.map((f, i) => (
+                      <li key={i}><span className="fi">✦</span>{f}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="detail-actions">
+                  <button className="btn-primary">ADD TO CART</button>
+                  <button className="btn-ghost">BUY NOW</button>
+                </div>
+              </div>
+            )}
+
+            {/* BOTTOM NAV */}
+            {activeTab !== "splash" && (
+              <div className="bottom-nav">
+                {[
+                  { id: "home", icon: "🏠", label: "Home" },
+                  { id: "tracker", icon: "📊", label: "Tracker" },
+                ].map(n => (
+                  <button key={n.id} className={`nav-item ${activeTab === n.id ? "active" : ""}`} onClick={() => navigate(n.id)}>
+                    <span className="ni-icon">{n.icon}</span>
+                    <span className="ni-label">{n.label}</span>
+                  </button>
+                ))}
+                <button className="fab" onClick={() => navigate("tracker")}>+</button>
+                {[
+                  { id: "library", icon: "📚", label: "Library" },
+                  { id: "profile", icon: "👤", label: "Profile" },
+                ].map(n => (
+                  <button key={n.id} className={`nav-item ${activeTab === n.id ? "active" : ""}`} onClick={() => navigate(n.id)}>
+                    <span className="ni-icon">{n.icon}</span>
+                    <span className="ni-label">{n.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
